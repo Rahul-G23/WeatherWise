@@ -1,19 +1,82 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import AuroraBackground from './components/reactbits/AuroraBackground';
 import Navbar from './components/Navbar';
 import SearchBar from './components/SearchBar';
 import CurrentWeather from './components/CurrentWeather';
 import WeatherDetails from './components/WeatherDetails';
+import LoadingSkeleton from './components/LoadingSkeleton';
 import Footer from './components/Footer';
-import { MOCK_CITY, MOCK_WEATHER_DATA } from './data/mockWeather';
+import { searchCities } from './services/geocodingService';
+import { fetchWeatherForecast } from './services/weatherService';
 import { interpretWeatherCode } from './utils/weatherUtils';
+
+const DEFAULT_CITY = {
+  name: 'Bengaluru',
+  country: 'India',
+  latitude: 12.9716,
+  longitude: 77.5946,
+};
 
 export default function App() {
   const [unit, setUnit] = useState('C');
-  const wx = interpretWeatherCode(
-    MOCK_WEATHER_DATA.current.weather_code,
-    Boolean(MOCK_WEATHER_DATA.current.is_day)
-  );
+  const [city, setCity] = useState(DEFAULT_CITY);
+  const [weatherData, setWeatherData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [suggestions, setSuggestions] = useState([]);
+  const debounceRef = useRef(null);
+
+  const loadWeather = useCallback(async (targetCity) => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await fetchWeatherForecast(targetCity.latitude, targetCity.longitude);
+      setCity(targetCity);
+      setWeatherData(data);
+    } catch (err) {
+      setError(err.message || 'Unable to fetch weather telemetry. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadWeather(DEFAULT_CITY);
+  }, [loadWeather]);
+
+  const handleQueryChange = (q) => {
+    clearTimeout(debounceRef.current);
+    if (q.trim().length < 2) {
+      setSuggestions([]);
+      return;
+    }
+    debounceRef.current = setTimeout(async () => {
+      try {
+        const results = await searchCities(q);
+        setSuggestions(results);
+      } catch {
+        setSuggestions([]);
+      }
+    }, 260);
+  };
+
+  const handleDirectSearch = async (query) => {
+    setError('');
+    try {
+      const results = await searchCities(query);
+      if (results.length === 0) {
+        setError(`No matching city found for "${query}". Please check the spelling.`);
+        return;
+      }
+      loadWeather(results[0]);
+    } catch (err) {
+      setError(err.message || 'City search failed.');
+    }
+  };
+
+  const wx = weatherData
+    ? interpretWeatherCode(weatherData.current.weather_code, Boolean(weatherData.current.is_day))
+    : { scene: 'cloudy' };
 
   return (
     <>
@@ -23,43 +86,40 @@ export default function App() {
           unit={unit}
           onUnitChange={setUnit}
           onLocate={() => {}}
-          onRefresh={() => {}}
+          onRefresh={() => loadWeather(city)}
+          isRefreshing={loading}
         />
 
         <SearchBar
-          suggestions={[]}
-          recentCities={[MOCK_CITY]}
-          onQueryChange={() => {}}
-          onSelectCity={() => {}}
-          onDirectSearch={() => {}}
+          suggestions={suggestions}
+          recentCities={[]}
+          onQueryChange={handleQueryChange}
+          onSelectCity={(selected) => loadWeather(selected)}
+          onDirectSearch={handleDirectSearch}
         />
 
-        <div className="status-banner status-banner--info">
-          <span>Phase 2 UI Preview — Displaying sample mock data before live Open-Meteo integration.</span>
-        </div>
-
-        <main className="hero-grid">
-          <CurrentWeather city={MOCK_CITY} weatherData={MOCK_WEATHER_DATA} unit={unit} />
-          <WeatherDetails weatherData={MOCK_WEATHER_DATA} unit={unit} />
-        </main>
-
-        <section id="forecast" className="glass-panel section-panel">
-          <div className="section-header">
-            <div>
-              <h2 className="section-title">5-Day Forecast</h2>
-              <p className="section-subtitle">Interactive forecast carousel will connect in Phase 4</p>
-            </div>
+        {error && (
+          <div className="status-banner status-banner--error" role="alert">
+            <span>{error}</span>
+            <button
+              type="button"
+              className="banner-dismiss"
+              onClick={() => setError('')}
+              aria-label="Dismiss error"
+            >
+              &times;
+            </button>
           </div>
-        </section>
+        )}
 
-        <section id="analytics" className="glass-panel section-panel">
-          <div className="section-header">
-            <div>
-              <h2 className="section-title">Weather Analytics</h2>
-              <p className="section-subtitle">Chart.js trends &amp; hourly projections will connect in Phase 4</p>
-            </div>
-          </div>
-        </section>
+        {loading && !weatherData ? (
+          <LoadingSkeleton />
+        ) : weatherData ? (
+          <main className="hero-grid">
+            <CurrentWeather city={city} weatherData={weatherData} unit={unit} />
+            <WeatherDetails weatherData={weatherData} unit={unit} />
+          </main>
+        ) : null}
 
         <Footer />
       </div>
