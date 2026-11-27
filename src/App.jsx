@@ -4,6 +4,8 @@ import Navbar from './components/Navbar';
 import SearchBar from './components/SearchBar';
 import CurrentWeather from './components/CurrentWeather';
 import WeatherDetails from './components/WeatherDetails';
+import Forecast from './components/Forecast';
+import WeatherCharts from './components/WeatherCharts';
 import LoadingSkeleton from './components/LoadingSkeleton';
 import Footer from './components/Footer';
 import { searchCities } from './services/geocodingService';
@@ -21,6 +23,7 @@ export default function App() {
   const [unit, setUnit] = useState('C');
   const [city, setCity] = useState(DEFAULT_CITY);
   const [weatherData, setWeatherData] = useState(null);
+  const [selectedDayIndex, setSelectedDayIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [suggestions, setSuggestions] = useState([]);
@@ -33,6 +36,7 @@ export default function App() {
       const data = await fetchWeatherForecast(targetCity.latitude, targetCity.longitude);
       setCity(targetCity);
       setWeatherData(data);
+      setSelectedDayIndex(0);
     } catch (err) {
       setError(err.message || 'Unable to fetch weather telemetry. Please try again.');
     } finally {
@@ -115,10 +119,25 @@ export default function App() {
         {loading && !weatherData ? (
           <LoadingSkeleton />
         ) : weatherData ? (
-          <main className="hero-grid">
-            <CurrentWeather city={city} weatherData={weatherData} unit={unit} />
-            <WeatherDetails weatherData={weatherData} unit={unit} />
-          </main>
+          <>
+            <main className="hero-grid">
+              <CurrentWeather city={city} weatherData={weatherData} unit={unit} />
+              <WeatherDetails weatherData={weatherData} unit={unit} />
+            </main>
+
+            <Forecast
+              daily={weatherData.daily}
+              selectedDayIndex={selectedDayIndex}
+              onSelectDay={setSelectedDayIndex}
+              unit={unit}
+            />
+
+            <WeatherCharts
+              weatherData={weatherData}
+              selectedDayIndex={selectedDayIndex}
+              unit={unit}
+            />
+          </>
         ) : null}
 
         <Footer />
