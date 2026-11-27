@@ -825,4 +825,22 @@
   .telemetry-grid {
     grid-template-columns: 1fr;
   }
+
+  .forecast-card {
+    flex: 0 0 152px;
+    min-width: 152px;
+    padding: 0.95rem 0.75rem;
+  }
+
+  .metric-tabs {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .metric-tab {
+    flex: 1;
+    text-align: center;
+    padding: 0.4rem 0.5rem;
+    font-size: 0.75rem;
+  }
 }

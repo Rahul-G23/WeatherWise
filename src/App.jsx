@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { MotionConfig, motion } from 'motion/react';
 import AuroraBackground from './components/reactbits/AuroraBackground';
 import Navbar from './components/Navbar';
 import SearchBar from './components/SearchBar';
@@ -144,7 +145,7 @@ export default function App() {
     : { scene: 'cloudy' };
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <AuroraBackground scene={wx.scene} />
       <div id="top" className="app-shell">
         <Navbar
@@ -181,7 +182,12 @@ export default function App() {
         {loading && !weatherData ? (
           <LoadingSkeleton />
         ) : weatherData ? (
-          <>
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)' }}
+          >
             <main className="hero-grid">
               <CurrentWeather city={city} weatherData={weatherData} unit={unit} />
               <WeatherDetails weatherData={weatherData} unit={unit} />
@@ -199,7 +205,7 @@ export default function App() {
               selectedDayIndex={selectedDayIndex}
               unit={unit}
             />
-          </>
+          </motion.div>
         ) : (
           <div className="glass-panel section-panel" style={{ textAlign: 'center' }}>
             <h2 className="section-title">No Weather Telemetry Loaded</h2>
@@ -211,6 +217,6 @@ export default function App() {
 
         <Footer />
       </div>
-    </>
+    </MotionConfig>
   );
 }
