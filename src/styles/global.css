@@ -1,0 +1,151 @@
+/* ==========================================================================
+   WeatherWise — Global Styles, Glass Surfaces & Accessibility
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color-scheme: dark;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  overflow-x: hidden;
+  position: relative;
+}
+
+.app-shell {
+  position: relative;
+  z-index: 2;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: var(--space-lg) var(--space-lg) 3.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-glass);
+  transition: border-color 0.25s var(--ease-smooth),
+    background-color 0.25s var(--ease-smooth),
+    box-shadow 0.3s var(--ease-smooth);
+}
+
+.glass-panel:hover {
+  border-color: var(--glass-border-bright);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+}
+
+.badge--low {
+  background: var(--accent-mint-soft);
+  color: var(--accent-mint);
+  border-color: rgba(124, 255, 103, 0.3);
+}
+
+.badge--moderate {
+  background: rgba(251, 191, 36, 0.16);
+  color: var(--accent-amber);
+  border-color: rgba(251, 191, 36, 0.32);
+}
+
+.badge--high {
+  background: rgba(249, 115, 22, 0.18);
+  color: #fb923c;
+  border-color: rgba(249, 115, 22, 0.35);
+}
+
+.badge--very-high {
+  background: rgba(251, 113, 133, 0.18);
+  color: var(--accent-rose);
+  border-color: rgba(251, 113, 133, 0.35);
+}
+
+.badge--extreme {
+  background: rgba(192, 132, 252, 0.22);
+  color: #e879f9;
+  border-color: rgba(232, 121, 249, 0.4);
+}
+
+/* Focus & Scrollbar */
+:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(6, 0, 16, 0.6);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(82, 39, 255, 0.6);
+}
+
+@media (max-width: 720px) {
+  .app-shell {
+    padding: var(--space-md) var(--space-sm) 2.5rem;
+    gap: var(--space-md);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

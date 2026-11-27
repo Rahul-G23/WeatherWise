@@ -1,0 +1,58 @@
+/* ==========================================================================
+   WeatherWise — Design Tokens & CSS Variables
+   ========================================================================== */
+
+:root {
+  /* Core Obsidian Palette */
+  --bg-canvas: #060010;
+  --bg-elevated: rgba(15, 12, 29, 0.8);
+  --glass-bg: rgba(15, 12, 29, 0.62);
+  --glass-bg-hover: rgba(24, 19, 44, 0.74);
+  --glass-bg-strong: rgba(12, 9, 24, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-border-bright: rgba(255, 255, 255, 0.24);
+
+  /* Brand & Telemetry Accents */
+  --accent-violet: #5227ff;
+  --accent-violet-soft: rgba(82, 39, 255, 0.24);
+  --accent-cyan: #38bdf8;
+  --accent-cyan-soft: rgba(56, 189, 248, 0.2);
+  --accent-mint: #7cff67;
+  --accent-mint-soft: rgba(124, 255, 103, 0.18);
+  --accent-amber: #fbbf24;
+  --accent-rose: #fb7185;
+
+  /* Text Hierarchy */
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+
+  /* Typography */
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Radii & Shadows */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-pill: 9999px;
+
+  --shadow-glass: 0 16px 40px -12px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --shadow-glow-violet: 0 0 28px rgba(82, 39, 255, 0.35);
+  --shadow-glow-cyan: 0 0 24px rgba(56, 189, 248, 0.28);
+
+  /* Spacing */
+  --space-xs: 0.375rem;
+  --space-sm: 0.75rem;
+  --space-md: 1.125rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+
+  /* Motion */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+}
