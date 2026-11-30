@@ -17,7 +17,7 @@ export default function Forecast({ daily, selectedDayIndex, onSelectDay, unit })
         <div>
           <h2 className="section-title">5-Day Forecast</h2>
           <p className="section-subtitle">
-            Select a day to sync the hourly scrubber and analytics charts
+            Select a day to highlight its forecast; analytics show the next 24 hours
           </p>
         </div>
         <div className="carousel-controls">

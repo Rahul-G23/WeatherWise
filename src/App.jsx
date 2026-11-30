@@ -10,7 +10,7 @@ import WeatherCharts from './components/WeatherCharts';
 import LoadingSkeleton from './components/LoadingSkeleton';
 import Footer from './components/Footer';
 import { useLocalStorage } from './hooks/useLocalStorage';
-import { reverseGeocode, searchCities } from './services/geocodingService';
+import { locateByIp, reverseGeocode, searchCities } from './services/geocodingService';
 import { fetchWeatherForecast } from './services/weatherService';
 import { interpretWeatherCode } from './utils/weatherUtils';
 
@@ -108,35 +108,58 @@ export default function App() {
     }
   };
 
+  const fallbackToIpLocation = async (reason) => {
+    try {
+      const targetCity = await locateByIp();
+      await loadWeather(targetCity);
+    } catch (err) {
+      const details = err.message || 'Approximate location lookup failed.';
+      setError(`${reason} ${details}`);
+    } finally {
+      setIsLocating(false);
+    }
+  };
+
   const handleLocate = () => {
-    if (!navigator.geolocation) {
-      setError('Geolocation is not supported by your browser.');
+    setIsLocating(true);
+    setError('');
+
+    if (window.isSecureContext === false) {
+      fallbackToIpLocation('Precise browser location is unavailable.');
       return;
     }
 
-    setIsLocating(true);
-    setError('');
+    if (!navigator.geolocation) {
+      fallbackToIpLocation('Geolocation is not supported by this browser.');
+      return;
+    }
+
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
-        const { latitude, longitude } = pos.coords;
-        const geo = await reverseGeocode(latitude, longitude);
-        setIsLocating(false);
-        loadWeather({
-          name: geo.name,
-          country: geo.country,
-          latitude,
-          longitude,
-        });
+        try {
+          const { latitude, longitude } = pos.coords;
+          const geo = await reverseGeocode(latitude, longitude);
+          await loadWeather({
+            name: geo.name,
+            country: geo.country,
+            latitude,
+            longitude,
+          });
+        } catch (err) {
+          setError(err.message || 'Unable to load weather for your current location.');
+        } finally {
+          setIsLocating(false);
+        }
       },
       (err) => {
-        setIsLocating(false);
-        setError(
-          err.code === 1
-            ? 'Location permission denied. Please search for a city manually.'
-            : 'Unable to determine your current location.'
-        );
+        const messages = {
+          1: 'Browser location permission was denied.',
+          2: 'Your device could not determine a precise location.',
+          3: 'Browser location timed out.',
+        };
+        fallbackToIpLocation(messages[err.code] || 'Precise browser location is unavailable.');
       },
-      { timeout: 10000 }
+      { enableHighAccuracy: true, maximumAge: 300000, timeout: 20000 }
     );
   };
 
@@ -202,7 +225,6 @@ export default function App() {
 
             <WeatherCharts
               weatherData={weatherData}
-              selectedDayIndex={selectedDayIndex}
               unit={unit}
             />
           </motion.div>

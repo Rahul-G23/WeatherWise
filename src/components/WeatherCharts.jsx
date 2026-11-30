@@ -15,6 +15,7 @@ import {
   formatClock,
   formatTemp,
   formatWind,
+  getHourlyWindowStart,
 } from '../utils/weatherUtils';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip);
@@ -37,34 +38,25 @@ const METRIC_STYLES = {
   },
 };
 
-export default function WeatherCharts({ weatherData, selectedDayIndex, unit }) {
+export default function WeatherCharts({ weatherData, unit }) {
   const [metric, setMetric] = useState('temperature');
-  const [hourIndex, setHourIndex] = useState(12);
+  const [hourSelection, setHourSelection] = useState(null);
+  const { hourly } = weatherData;
+  const currentTime = weatherData.current.time;
 
   const daySlice = useMemo(() => {
-    const { hourly, daily } = weatherData;
-    const start = selectedDayIndex * 24;
+    const start = getHourlyWindowStart(hourly.time, currentTime);
     const end = start + 24;
-    const dateStr = daily.time[selectedDayIndex];
-    const dateObj = new Date(`${dateStr}T12:00:00`);
-    const dayLabel =
-      selectedDayIndex === 0
-        ? 'Today'
-        : dateObj.toLocaleDateString('en-US', {
-            weekday: 'long',
-            month: 'short',
-            day: 'numeric',
-          });
 
     return {
-      dayLabel,
       times: hourly.time.slice(start, end),
       temps: hourly.temperature_2m.slice(start, end),
       precip: hourly.precipitation_probability.slice(start, end),
       wind: hourly.wind_speed_10m.slice(start, end),
     };
-  }, [weatherData, selectedDayIndex]);
+  }, [currentTime, hourly]);
 
+  const hourIndex = hourSelection?.weatherData === weatherData ? hourSelection.index : 0;
   const safeHour = Math.min(hourIndex, Math.max(0, daySlice.times.length - 1));
   const unitSuffix =
     metric === 'temperature'
@@ -165,7 +157,7 @@ export default function WeatherCharts({ weatherData, selectedDayIndex, unit }) {
         <div>
           <h2 className="section-title">Weather Analytics &amp; Hourly Scrubber</h2>
           <p className="section-subtitle">
-            24-hour {metric} trend &bull; {daySlice.dayLabel}
+            24-hour {metric} trend &bull; Starting at {formatClock(daySlice.times[0])} local time
           </p>
         </div>
 
@@ -209,16 +201,18 @@ export default function WeatherCharts({ weatherData, selectedDayIndex, unit }) {
           min={0}
           max={Math.max(0, daySlice.times.length - 1)}
           value={safeHour}
-          onChange={(e) => setHourIndex(Number(e.target.value))}
+          onChange={(e) =>
+            setHourSelection({ weatherData, index: Number(e.target.value) })
+          }
           className="hourly-range"
-          aria-label="Hourly forecast scrubber"
+          aria-label="Next 24 hours forecast scrubber"
         />
         <div className="hourly-ticks font-mono">
-          <span>00:00</span>
-          <span>06:00</span>
-          <span>12:00</span>
-          <span>18:00</span>
-          <span>23:00</span>
+          {[0, 6, 12, 18, 23]
+            .filter((index) => index < daySlice.times.length)
+            .map((index) => (
+              <span key={index}>{formatClock(daySlice.times[index])}</span>
+            ))}
         </div>
       </div>
 

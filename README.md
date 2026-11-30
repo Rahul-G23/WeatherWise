@@ -9,10 +9,10 @@ WeatherWise is a modern, responsive weather forecasting and climate telemetry we
 - **Global City Search & Autocomplete:** Live city suggestions powered by the Open-Meteo Geocoding API with keyboard navigation and graceful invalid-city handling.
 - **Current Weather Hero:** Displays current temperature, feels-like temperature, daily min/max, condition label, description, animated SVG weather icon, and local date/time.
 - **Climate Telemetry Grid:** Real-time cards for Humidity (`%`), Wind Speed + Compass Direction (`km/h` or `mph`), Atmospheric Pressure (`hPa`), Visibility (`km` / `mi`), UV Index (with severity badge), and Sunrise / Sunset times.
-- **5-Day Interactive Forecast:** Scrollable forecast carousel showing day, date, condition, icon, min/max temperatures, and precipitation probability; clicking any day syncs the analytics and hourly scrubber.
-- **Weather Analytics & Hourly Scrubber:** Interactive `Chart.js` (`react-chartjs-2`) spline charts with toggleable **Temperature**, **Precipitation**, and **Wind Speed** views plus a 24-hour range scrubber.
+- **5-Day Interactive Forecast:** Scrollable forecast carousel showing day, date, condition, icon, min/max temperatures, and precipitation probability; clicking a day highlights its forecast.
+- **Weather Analytics & Hourly Scrubber:** Interactive `Chart.js` (`react-chartjs-2`) spline charts with toggleable **Temperature**, **Precipitation**, and **Wind Speed** views. The 24-hour window starts at the current local hour whenever weather data loads.
 - **React Bits-Inspired Visual System:** Weather-reactive `AuroraBackground`, `ShinyText`, `BlurText`, `DecryptedText`, and cursor-tracking `GlareCard` surfaces with full `prefers-reduced-motion` support.
-- **Smart Preferences & UX:** `°C / °F` unit conversion, browser geolocation ("My Location"), recently searched city chips, `localStorage` persistence, loading skeletons, refresh button, and clean error/empty states.
+- **Smart Preferences & UX:** `°C / °F` unit conversion, browser geolocation ("My Location") with an approximate IP-based fallback, recently searched city chips, `localStorage` persistence, loading skeletons, refresh button, and clean error/empty states.
 
 ---
 
@@ -21,7 +21,7 @@ WeatherWise is a modern, responsive weather forecasting and climate telemetry we
 - **Frontend:** React 19, Vite, JavaScript (ES6+), HTML5, CSS3 (Custom Properties, Grid, Flexbox)
 - **Animations & Icons:** Motion (`motion/react`), React Bits-inspired CSS/JS components, `lucide-react`
 - **Data Visualization:** `chart.js`, `react-chartjs-2`
-- **Weather & Geocoding APIs:** Open-Meteo Forecast API, Open-Meteo Geocoding API, BigDataCloud Reverse Geocode (client-side, zero API keys)
+- **Weather & Geocoding APIs:** Open-Meteo Forecast API, Open-Meteo Geocoding API, BigDataCloud Reverse Geocode, and ipwho.is IP geolocation fallback
 - **Testing & Linting:** Node.js Test Runner (`node --test`), `oxlint`
 - **Hosting:** GitHub & Vercel
 
@@ -93,6 +93,7 @@ WeatherWise uses **100% free, CORS-enabled APIs** with **zero exposed secrets**:
 - **Open-Meteo Geocoding API:** `https://geocoding-api.open-meteo.com/v1/search`
 - **Open-Meteo Forecast API:** `https://api.open-meteo.com/v1/forecast`
 - **BigDataCloud Reverse Geocoding (Location label):** `https://api.bigdatacloud.net/data/reverse-geocode-client`
+- **IPWho (Approximate location fallback):** `https://ipwho.is/` (used only when browser geolocation is unavailable or fails; the visitor's public IP is sent to this provider, results may not be exact, and its free endpoint is rate-limited)
 
 ---
 

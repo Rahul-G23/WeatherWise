@@ -16,6 +16,9 @@ export default function CurrentWeather({ city, weatherData, unit }) {
           <h1 className="city-heading font-display">
             <BlurText text={cityLabel} />
           </h1>
+          {city.approximate && (
+            <p className="hero-location-note">Approximate location based on your IP address</p>
+          )}
           <p className="hero-timestamp">
             Local time: {formatClock(current.time)} • {tzAbbr || 'Local'}
           </p>

@@ -8,10 +8,11 @@ import {
   formatTemp,
   formatVisibility,
   formatWind,
+  getHourlyWindowStart,
   getUvSeverity,
   interpretWeatherCode,
 } from '../src/utils/weatherUtils.js';
-import { searchCities } from '../src/services/geocodingService.js';
+import { locateByIp, searchCities } from '../src/services/geocodingService.js';
 import { fetchWeatherForecast } from '../src/services/weatherService.js';
 
 test('temperature conversion and formatting (°C / °F)', () => {
@@ -39,6 +40,17 @@ test('compass bearing mapping', () => {
   assert.equal(degreesToCompass(Number.NaN), '--');
 });
 
+test('hourly analytics window starts at the current local hour across midnight', () => {
+  const times = Array.from({ length: 48 }, (_, index) => {
+    const hour = index % 24;
+    const day = index < 24 ? '2026-11-30' : '2026-12-01';
+    return `${day}T${String(hour).padStart(2, '0')}:00`;
+  });
+
+  assert.equal(getHourlyWindowStart(times, '2026-11-30T10:42'), 10);
+  assert.equal(getHourlyWindowStart(times, '2026-12-01T03:15'), 27);
+});
+
 test('UV severity classification', () => {
   assert.equal(getUvSeverity(1).label, 'Low');
   assert.equal(getUvSeverity(4).label, 'Moderate');
@@ -63,6 +75,49 @@ test('Open-Meteo geocoding handles valid and invalid city queries', async () => 
 
   const invalid = await searchCities('zzzznotacity12345xyz');
   assert.equal(invalid.length, 0);
+});
+
+test('IP fallback returns approximate location coordinates', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    assert.equal(url, 'https://ipwho.is/');
+    return {
+      ok: true,
+      json: async () => ({
+        success: true,
+        city: 'Bengaluru',
+        country: 'India',
+        latitude: 12.9716,
+        longitude: 77.5946,
+      }),
+    };
+  };
+
+  try {
+    assert.deepEqual(await locateByIp(), {
+      name: 'Bengaluru',
+      country: 'India',
+      latitude: 12.9716,
+      longitude: 77.5946,
+      approximate: true,
+    });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('IP fallback rejects unsuccessful or unusable lookup responses', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({
+    ok: true,
+    json: async () => ({ success: false, message: 'Rate limit exceeded' }),
+  });
+
+  try {
+    await assert.rejects(locateByIp(), /Rate limit exceeded/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 
 test('Open-Meteo forecast returns current, 5-day daily, and hourly telemetry', async () => {

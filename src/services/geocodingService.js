@@ -1,5 +1,6 @@
 const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const REVERSE_GEO_URL = 'https://api.bigdatacloud.net/data/reverse-geocode-client';
+const IP_LOCATION_URL = 'https://ipwho.is/';
 
 /**
  * Search cities worldwide using Open-Meteo Geocoding API.
@@ -48,4 +49,32 @@ export async function reverseGeocode(lat, lon) {
   } catch {
     return { name: 'Current Location', country: '' };
   }
+}
+
+/**
+ * Estimate a location from the visitor's public IP address.
+ * @returns {Promise<{name: string, country: string, latitude: number, longitude: number, approximate: boolean}>}
+ */
+export async function locateByIp() {
+  const response = await fetch(IP_LOCATION_URL);
+  if (!response.ok) {
+    throw new Error(`Approximate location lookup failed (HTTP ${response.status})`);
+  }
+
+  const data = await response.json();
+  if (
+    data.success !== true ||
+    !Number.isFinite(data.latitude) ||
+    !Number.isFinite(data.longitude)
+  ) {
+    throw new Error(data.message || 'The location provider returned no usable coordinates.');
+  }
+
+  return {
+    name: data.city || data.region || data.country || 'Nearby location',
+    country: data.country || '',
+    latitude: data.latitude,
+    longitude: data.longitude,
+    approximate: true,
+  };
 }

@@ -45,6 +45,14 @@ export function formatClock(isoString) {
   return timePart ? timePart.slice(0, 5) : '--:--';
 }
 
+export function getHourlyWindowStart(times, currentTime) {
+  if (!Array.isArray(times) || times.length === 0 || !currentTime) return 0;
+
+  const currentHour = currentTime.slice(0, 13);
+  const startIndex = times.findIndex((time) => time.slice(0, 13) >= currentHour);
+  return startIndex === -1 ? 0 : startIndex;
+}
+
 export function interpretWeatherCode(code, isDay = true) {
   if (code === 0) {
     return {
